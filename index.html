@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>智学引路 - AIGC个性化学习平台</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui;}
+        body{background:#f5f7fa;color:#333;}
+        .container{max-width:1000px;margin:0 auto;padding:16px;}
+        .header{background:#4e63e5;color:white;padding:14px 20px;border-radius:12px;margin-bottom:16px;}
+        .nav{display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap;}
+        .nav button{padding:10px 16px;border:none;border-radius:10px;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.1);cursor:pointer;}
+        .nav button.active{background:#4e63e5;color:white;}
+        .card{background:white;padding:16px;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06);margin-bottom:12px;}
+        .card h3{margin-bottom:8px;color:#222;}
+        .btn{background:#4e63e5;color:white;border:none;padding:10px 14px;border-radius:8px;margin-top:8px;cursor:pointer;}
+        input,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px;}
+        .result-box{margin-top:10px;padding:12px;border-radius:8px;background:#f0f4ff;display:none;white-space:pre-line;}
+
+        /* 页面板块：默认只显示首页，其他全部隐藏 */
+        .page{display:none;}
+        .page.active{display:block;}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2>智学引路 - AIGC个性化学习规划</h2>
+    </div>
+
+    <!-- 顶部导航按钮 -->
+    <div class="nav">
+        <button class="nav-btn active" data-page="home">首页</button>
+        <button class="nav-btn" data-page="plan">学习规划</button>
+        <button class="nav-btn" data-page="ai">AI助手</button>
+        <button class="nav-btn" data-page="group">学习小组</button>
+        <button class="nav-btn" data-page="mine">我的</button>
+    </div>
+
+    <!-- ===================== 首页页面 ===================== -->
+    <div class="page active" id="home">
+        <div class="card">
+            <h3>📚 我的今日学习计划</h3>
+            <p>根据你的薄弱点自动生成 → 数据结构、英语、Python</p >
+            <button class="btn" id="startStudy">开始学习</button>
+        </div>
+
+        <div class="card">
+            <h3>🧠 AI学情诊断</h3>
+            <p>一键检测知识薄弱点，生成专属学习路径</p >
+            <button class="btn" id="studyAnalysis">开始诊断</button>
+            <div class="result-box" id="analysisResult"></div>
+        </div>
+
+        <div class="card">
+            <h3>🤖 AI学习助手（大模型API）</h3>
+            <textarea id="aiQuestion" placeholder="请输入你的问题：例如 - 帮我制定计算机学习计划"></textarea>
+            <button class="btn" id="sendAI">发送给AI</button>
+            <div class="result-box" id="aiResult"></div>
+        </div>
+
+        <div class="card">
+            <h3>👥 学习共同体</h3>
+            <p>匹配目标相似的同学，组队学习更高效</p >
+            <button class="btn" id="joinGroup">加入小组</button>
+            <div class="result-box" id="groupResult"></div>
+        </div>
+    </div>
+
+    <!-- ===================== 学习规划页面 ===================== -->
+    <div class="page" id="plan">
+        <div class="card">
+            <h3>📖 个人学习规划管理</h3>
+            <p>自定义制定学习目标、每日任务、学习时长规划</p >
+            <textarea placeholder="请输入你的学习计划内容"></textarea>
+            <button class="btn">保存学习计划</button>
+        </div>
+        <div class="card">
+            <h3>历史学习计划</h3>
+            <p>系统将为你保存所有定制学习计划，方便随时查看复盘</p >
+        </div>
+    </div>
+
+    <!-- ===================== AI助手页面 ===================== -->
+    <div class="page" id="ai">
+        <div class="card">
+            <h3>🤖 AI智能学习助手</h3>
+            <p>智能答疑、知识点讲解、学习方案定制、备考规划</p >
+            <textarea placeholder="请输入你的学习问题、学习需求"></textarea>
+            <button class="btn">智能提问</button>
+            <div class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- ===================== 学习小组页面 ===================== -->
+    <div class="page" id="group">
+        <div class="card">
+            <h3>👥 学习共同体</h3>
+            <p>志同道合同伴组队学习，互相打卡，共同进步</p >
+            <button class="btn">查看学习小组</button>
+        </div>
+    </div>
+
+    <!-- ===================== 我的页面 ===================== -->
+    <div class="page" id="mine">
+        <div class="card">
+            <h3>个人中心</h3>
+            <p>个人信息、学习数据统计、学情报告、资源收藏</p >
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const BASE_URL = "http://127.0.0.1:5000";
+
+    // ========== 核心：顶部导航切换页面代码 ==========
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const pages = document.querySelectorAll('.page');
+
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', function(){
+            // 移除所有激活样式
+            navBtns.forEach(b=>b.classList.remove('active'));
+            pages.forEach(p=>p.classList.remove('active'));
+
+            // 当前按钮激活
+            this.classList.add('active');
+            // 对应页面显示
+            const pageId = this.getAttribute('data-page');
+            document.getElementById(pageId).classList.add('active');
+        })
+    })
+
+    // 1. 开始学习
+    document.getElementById('startStudy').addEventListener('click', function(){
+        alert("学习计划已启动！将为你加载专属学习内容");
+    });
+
+    // 2. AI学情诊断
+    document.getElementById('studyAnalysis').addEventListener('click', async function(){
+        const resBox = document.getElementById('analysisResult');
+        resBox.style.display = 'block';
+        resBox.innerText = "正在为你分析学情薄弱点...";
+        const response = await fetch(`${BASE_URL}/api/studyAnalysis`, {
+            method: 'GET'
+        });
+        const data = await response.json();
+        resBox.innerText = data.data;
+    });
+
+    // 3. AI对话提问
+    document.getElementById('sendAI').addEventListener('click', async function(){
+        const question = document.getElementById('aiQuestion').value.trim();
+        const resBox = document.getElementById('aiResult');
+        if(!question){
+            alert("请先输入你的学习问题！");
+            return;
+        }
+        resBox.style.display = 'block';
+        resBox.innerText = "AI正在思考回复中...";
+        const response = await fetch(`${BASE_URL}/api/aiChat`, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({question: question})
+        });
+        const data = await response.json();
+        resBox.innerText = data.data;
+    });
+
+    // 4. 加入小组
+    document.getElementById('joinGroup').addEventListener('click', async function(){
+        const resBox = document.getElementById('groupResult');
+        resBox.style.display = 'block';
+        resBox.innerText = "正在为你加载可加入学习小组...";
+        const response = await fetch(`${BASE_URL}/api/getGroup`, {
+            method: 'GET'
+        });
+        const data = await response.json();
+        resBox.innerText = "可加入学习小组：\n" + data.data.join("\n");
+    });
+</script>
+</body>
+</html>
